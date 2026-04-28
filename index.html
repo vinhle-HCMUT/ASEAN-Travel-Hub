@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASEAN TRAVEL HUB</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header>
+    <h1>ASEAN Travel Hub Admin</h1>
+</header>
+
+<!--    Form for create a destination-->
+<section class="create-section">
+    <h2>Add New Destination</h2>
+    <form id="new-destination-form">
+        <input type="text" id="new-name" placeholder="Name (Bali)" required>
+        <input type="text" id="new-country" placeholder="Country (Indonesia)" required>
+        <textarea id="new-desc" placeholder="Description..." rows="3"></textarea>
+        <button id="ai-btn" onclick="generateWithAI()">Generate with AI (description)</button>
+
+        <button type="submit">Add Destination</button>
+    </form>
+</section>
+
+<main id="app">
+    <div class="loader">Loading...</div>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
