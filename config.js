@@ -1,4 +1,4 @@
 // config.js
 
-export const SUPABASE_URL = 'https://otylglyvsgxogbucnqyy.supabase.co';
-export const SUPABASE_KEY = 'sb_publishable_SGldTIT-lHqeObG3CMPZ1w_wGnK4Nwv';
+export const SUPABASE_URL = 'https://ipmcumtktztuoyrgohil.supabase.co';
+export const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwbWN1bXRrdHp0dW95cmdvaGlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NzQyMDUsImV4cCI6MjA5MjU1MDIwNX0.JDBvKjyU3kE2N_T37U9WKBUiZLfd_hP0BU-FNW5UfSs';

@@ -216,7 +216,7 @@ async function updateImage(destinationId) {
         }
 
         const publicUrl = urlData.publicUrl;
-
+        console.log("Attempting to update database row with ID:", destinationId);
         const { error: dbError } = await supabase
             .from('destinations')
             .update({ image_url: publicUrl })
@@ -294,3 +294,96 @@ async function callAIGenerator(destinationName, category, country) {
 }
 
 loadDestinations();
+
+// ==========================================
+// TASK 3: REVIEWS & AI SUMMARIZATION
+// ==========================================
+
+const reviewsContainer = document.getElementById('reviews-container');
+
+// 1. Load Reviews from the database
+async function loadReviews() {
+    try {
+        // Fetch reviews from your Module 2 database table
+        const { data, error } = await supabase
+            .from('reviews')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        reviewsContainer.innerHTML = ''; // Clear loader
+
+        if (!data || data.length === 0) {
+            reviewsContainer.innerHTML = '<p>No reviews found.</p>';
+            return;
+        }
+
+        data.forEach((review) => {
+            const reviewCard = document.createElement('div');
+            reviewCard.classList.add('card');
+            
+            // Build the review UI with the "Generate" button
+            reviewCard.innerHTML = `
+                <div class="info-container">
+                    <p><strong>Review:</strong> ${review.comment}</p>
+                    
+                    <!-- Display existing summary if it exists, otherwise empty -->
+                    <p style="color: #274a68; font-weight: bold;">
+                        Summary: <span id="summary-${review.id}">${review.summary || 'None yet'}</span>
+                    </p>
+                </div>
+                <div class="actions" style="margin-top: 10px;">
+                    <button class="btn-edit" id="btn-ai-${review.id}" 
+                        onclick="window.generateAISummary('${review.id}', '${review.comment.replace(/'/g, "\\'")}')">
+                        Generate AI Summary
+                    </button>
+                </div>
+            `;
+            reviewsContainer.appendChild(reviewCard);
+        });
+
+    } catch (err) {
+        reviewsContainer.innerHTML = `<p style="color: red">Error loading reviews: ${err.message}</p>`;
+    }
+}
+
+// 2. The AI Trigger Function (Attached to window for module scope)
+window.generateAISummary = async function (reviewId, reviewContent) {
+    const btn = document.getElementById(`btn-ai-${reviewId}`);
+    btn.textContent = 'Generating...';
+    btn.disabled = true;
+
+    try {
+        // Call the Edge Function you created in Task 2
+        const { data, error } = await supabase.functions.invoke('summarize-review', {
+            body: { reviewText: reviewContent }
+        });
+
+        if (error) throw error;
+
+        const aiSummary = data.result;
+
+        // Update the database with the AI result
+        const { error: updateError } = await supabase
+            .from('reviews')
+            .update({ summary: aiSummary })
+            .eq('id', reviewId);
+
+        if (updateError) throw updateError;
+
+        // Update the UI
+        document.getElementById(`summary-${reviewId}`).textContent = aiSummary;
+        alert("Summary generated and saved!");
+
+    } catch (err) {
+        console.error("Error generating summary:", err);
+        alert("Failed to generate AI summary: " + err.message);
+    } finally {
+        btn.textContent = 'Generate AI Summary';
+        btn.disabled = false;
+    }
+};
+
+// Initialize reviews when the page loads
+loadReviews();
